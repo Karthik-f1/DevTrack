@@ -120,7 +120,7 @@ Requirements: Node.js 22.12+ (Node 22 LTS recommended), npm, a MongoDB instance 
 Clone your repository (replace the URL):
 
 ```powershell
-git clone YOUR_PUBLIC_REPOSITORY_URL
+git clone https://github.com/Karthik-f1/DevTrack.git
 cd DevTrack
 ```
 
@@ -235,7 +235,7 @@ The assistance and independent checks below reflect the completed work and recor
 
 | Activity | CodeZero assistance | Independent verification | Outcome |
 | --- | --- | --- | --- |
-| Boundary validation testing | Added a test that accepts a title of 100 characters and description of 1,000 characters, and rejects values beyond the allowed lengths. | Backend unit suite: **7 passed**; the suite includes the maximum-length boundary case. | Length boundaries are covered by automated unit tests. |
+| Boundary validation testing | Added an acceptance test for a 100-character title and 1,000-character description. Existing tests already covered rejecting values beyond those limits. | Backend unit suite: **7 passed**; the suite includes the maximum-length acceptance case and existing over-limit rejection cases. | Maximum allowed lengths and values beyond them are covered by automated unit tests. |
 | HTTP 500 error-handling testing | Added a test for unexpected server errors, including the generic response and exclusion of sensitive error details. | Backend unit suite: **7 passed**; the error-handler test asserts status 500 and the sanitized response. | Unexpected errors are tested without exposing their internal message to the client. |
 | Clear search functionality | Added a clear-search button that appears when the search field has a value and resets the controlled search value. | Manually checked priority filtering and Clear search; frontend production build: **passed**. | Priority filtering and clearing the search worked in the manual check. |
 | Drag-and-drop task movement | Added native card/column drag handlers, target-column highlighting, and movement through the existing task update flow. | Manually moved tasks between status columns and checked dashboard counts and progress updates; frontend production build: **passed**. | Drag-and-drop movement and corresponding dashboard updates worked in the manual checks. |
