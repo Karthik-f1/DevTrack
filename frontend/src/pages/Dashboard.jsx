@@ -9,6 +9,9 @@ import { getTasks, createTask, updateTask, deleteTask, errorMessage } from '../s
 const emptyFilters = { search: '', status: '', priority: '', type: '' };
 
 export default function Dashboard() {
+  const [theme, setTheme] = useState(() =>
+    window.localStorage.getItem('devtrack-theme') === 'dark' ? 'dark' : 'light'
+  );
   const [tasks, setTasks] = useState([]);
   const [filters, setFilters] = useState(emptyFilters);
   const [loading, setLoading] = useState(true);
@@ -18,6 +21,13 @@ export default function Dashboard() {
   const [editor, setEditor] = useState(null);
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [draggedTaskId, setDraggedTaskId] = useState('');
+  const [highlightedStatus, setHighlightedStatus] = useState('');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('devtrack-theme', theme);
+  }, [theme]);
 
   async function loadTasks() {
     setLoading(true);
@@ -68,6 +78,38 @@ export default function Dashboard() {
     finally { setBusy(false); }
   }
 
+  function clearDragState() {
+    setDraggedTaskId('');
+    setHighlightedStatus('');
+  }
+
+  function handleDragStart(task, event) {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer.setData('text/plain', task._id);
+    event.dataTransfer.effectAllowed = 'move';
+    setDraggedTaskId(task._id);
+  }
+
+  function handleDragOver(status, event) {
+    const task = tasks.find((item) => item._id === draggedTaskId);
+    if (busy || !task || task.status === status) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    setHighlightedStatus(status);
+  }
+
+  async function handleDrop(status, event) {
+    const taskId = event.dataTransfer.getData('text/plain') || draggedTaskId;
+    const task = tasks.find((item) => item._id === taskId);
+    if (busy || !task || task.status === status) return;
+    event.preventDefault();
+    clearDragState();
+    await moveTask(task, status);
+  }
+
   async function removeTask(task) {
     if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
     setBusy(true);
@@ -93,11 +135,17 @@ export default function Dashboard() {
   const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
 
   return (
-    <>
+    <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
           <a href="./" className="brand"><span className="brand-mark" aria-hidden="true">D.</span> DevTrack</a>
-          <span className="workspace">Developer workspace</span>
+          <div className="header-controls">
+            <span className="workspace">Developer workspace</span>
+            <button type="button" className="theme-toggle" aria-pressed={theme === 'dark'}
+              onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
+          </div>
         </div>
       </header>
       <main className="main">
@@ -128,7 +176,14 @@ export default function Dashboard() {
                 const items = visibleTasks.filter((task) => task.status === status);
                 const color = status === 'To Do' ? 'todo' : status === 'In Progress' ? 'progress' : 'done';
                 return (
-                  <section key={status} className="board-column" aria-label={status}>
+                  <section key={status}
+                    className={`board-column${highlightedStatus === status ? ' drag-target' : ''}`}
+                    aria-label={status}
+                    onDragOver={(event) => handleDragOver(status, event)}
+                    onDragLeave={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) setHighlightedStatus('');
+                    }}
+                    onDrop={(event) => handleDrop(status, event)}>
                     <div className="column-heading">
                       <span className={`status-dot ${color}`} />
                       <h3>{status}</h3><span className="count">{items.length}</span>
@@ -136,7 +191,8 @@ export default function Dashboard() {
                     </div>
                     <div className="column-content">
                       {items.map((task) => <TaskCard key={task._id} task={task} busy={busy}
-                        onEdit={openEditor} onDelete={removeTask} onStatusChange={moveTask} />)}
+                        onEdit={openEditor} onDelete={removeTask} onStatusChange={moveTask}
+                        onDragStart={handleDragStart} onDragEnd={clearDragState} />)}
                       {!items.length && <div className="empty-column">No tasks here{Object.values(filters).some(Boolean) ? ' matching filters.' : ' yet.'}</div>}
                       <button className="column-add-button" disabled={busy} onClick={() => openEditor(null, status)}>+ Add task</button>
                     </div>
@@ -149,6 +205,6 @@ export default function Dashboard() {
       </main>
       {editor && <TaskForm task={editor.task} initialStatus={editor.status}
         onClose={() => !busy && setEditor(null)} onSave={saveTask} saving={busy} error={formError} />}
-    </>
+    </div>
   );
 }

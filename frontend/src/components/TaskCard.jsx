@@ -1,12 +1,15 @@
 import { STATUSES } from '../constants';
 
-export default function TaskCard({ task, busy, onEdit, onDelete, onStatusChange }) {
+export default function TaskCard({
+  task, busy, onEdit, onDelete, onStatusChange, onDragStart, onDragEnd
+}) {
   const date = new Date(task.createdAt).toLocaleDateString(undefined, {
     month: 'short', day: 'numeric'
   });
 
   return (
-    <article className="task-card">
+    <article className="task-card" draggable={!busy}
+      onDragStart={(event) => onDragStart(task, event)} onDragEnd={onDragEnd}>
       <div className="card-top">
         <span className={`type-tag ${task.type.toLowerCase()}`}>{task.type}</span>
         <span className={`priority ${task.priority.toLowerCase()}`}>

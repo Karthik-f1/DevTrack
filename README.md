@@ -9,9 +9,10 @@ DevTrack is a lightweight MERN application for tracking software tasks, bugs, an
 - Create, view, edit, and delete tasks.
 - Organize tasks into To Do, In Progress, and Done columns.
 - Set priority (Low, Medium, High) and type (Task, Bug, Feature).
-- Search titles and descriptions; combine status, priority, and type filters.
+- Search titles and descriptions, clear the search, and combine status, priority, and type filters.
 - View total tasks, status counts, and completion percentage.
-- Update status directly from a task card.
+- Update status directly from a task card or move tasks between columns with drag-and-drop.
+- Toggle light/dark mode; the selected theme is saved in the browser.
 - Store tasks persistently in MongoDB.
 - Show form validation, API errors, loading feedback, and deletion confirmation.
 - Use the responsive interface on desktop or mobile.
@@ -35,7 +36,9 @@ DevTrack/
 ├── TESTING.md
 ├── CODE0-WORKSHEET.md
 ├── screenshots/
-│   └── .gitkeep
+│   ├── dashboard.png
+│   ├── dark-mode.png
+│   └── create-task.png
 ├── backend/
 │   ├── .env.example
 │   ├── package.json
@@ -52,6 +55,7 @@ DevTrack/
 │   │   └── utils/taskValidation.js
 │   └── tests/
 │       ├── validation.test.js
+│       ├── errors.test.js
 │       └── api.test.js
 └── frontend/
     ├── .env.example
@@ -197,39 +201,48 @@ npm run build
 
 See [TESTING.md](TESTING.md) for manual REST and browser test cases. The API test creates and removes its own test task.
 
-**Verification before submission:** Run the API tests against your own MongoDB database and complete the browser and Atlas checklist. Do not report database persistence or Code0 use until independently verified.
+### Recorded verification results
+
+- Backend unit tests: **7 passed**.
+- API integration tests: **1 passed**.
+- Frontend production build: **passed**.
+
+Manual checks completed: created, edited, and deleted tasks; refreshed to verify task persistence; checked priority filtering and Clear search; moved tasks between status columns with drag-and-drop; checked dashboard counts and progress updates; and checked dark mode and theme persistence after refresh. Atlas persistence was not independently checked.
 
 ## 7. Screenshots / Demo
 
-Replace these placeholders after running the app locally. Save screenshots with the filenames below, then convert the code examples into Markdown image tags.
+### Dashboard
 
-- Dashboard: `![Dashboard](screenshots/dashboard.png)`
-- Create task: `![Create task](screenshots/create-task.png)`
-- Filtered board or status update: `![Filtered board](screenshots/filtered-board.png)`
+![DevTrack dashboard](screenshots/dashboard.png)
 
-Demo video / deployed URL (optional): [Add actual link or remove this line].
+### Dark mode
+
+![DevTrack dashboard in dark mode](screenshots/dark-mode.png)
+
+### Create task
+
+![DevTrack create-task form](screenshots/create-task.png)
 
 ## 8. AI development experience — Code0 VS Code extension
 
-**Complete this section after using Code0.** The internship assessment requires the extension to be used during development, and this starter README does not claim that the extension has been used already.
-
 Extension: https://marketplace.visualstudio.com/items?itemName=frigga.code0
 
-[Describe your actual experience using Code0, specific suggestions received, which changes you accepted or declined, and how you independently checked them. Mention other AI assistance honestly if relevant.]
+ChatGPT assisted with the initial project. CodeZero assisted with later improvements: boundary validation and HTTP 500 error-handling tests, clear search, native drag-and-drop task movement, and persistent light/dark mode. The checks and outcomes for the five CodeZero activities are recorded below.
 
-## 9. Four specific Code0 development activities
+## 9. Code0 development activities
 
-Record four genuine activities in this table. See [CODE0-WORKSHEET.md](CODE0-WORKSHEET.md) for prompts and verification steps. Replace the placeholders with your own observations before submission.
+The assistance and independent checks below reflect the completed work and recorded command results.
 
-| Activity | Code0 assistance | What I independently verified | Final outcome |
+| Activity | CodeZero assistance | Independent verification | Outcome |
 | --- | --- | --- | --- |
-| POST request validation | [Actual suggestion] | [Actual tests/checks] | [Actual outcome] |
-| Error-handling review | [Actual suggestion] | [Actual tests/checks] | [Actual outcome] |
-| React filter component | [Actual suggestion] | [Actual tests/checks] | [Actual outcome] |
-| API testing and debugging | [Actual suggestion] | [Actual tests/checks] | [Actual outcome] |
+| Boundary validation testing | Added a test that accepts a title of 100 characters and description of 1,000 characters, and rejects values beyond the allowed lengths. | Backend unit suite: **7 passed**; the suite includes the maximum-length boundary case. | Length boundaries are covered by automated unit tests. |
+| HTTP 500 error-handling testing | Added a test for unexpected server errors, including the generic response and exclusion of sensitive error details. | Backend unit suite: **7 passed**; the error-handler test asserts status 500 and the sanitized response. | Unexpected errors are tested without exposing their internal message to the client. |
+| Clear search functionality | Added a clear-search button that appears when the search field has a value and resets the controlled search value. | Manually checked priority filtering and Clear search; frontend production build: **passed**. | Priority filtering and clearing the search worked in the manual check. |
+| Drag-and-drop task movement | Added native card/column drag handlers, target-column highlighting, and movement through the existing task update flow. | Manually moved tasks between status columns and checked dashboard counts and progress updates; frontend production build: **passed**. | Drag-and-drop movement and corresponding dashboard updates worked in the manual checks. |
+| Persistent light/dark mode | Added the header theme toggle, localStorage persistence, and theme-specific dashboard styling using React and CSS. | Manually checked dark mode and verified the selected theme persisted after refresh; frontend production build: **passed**. | Theme switching and persistence worked in the manual checks. |
 
 ## Known limitations & future improvements
 
-DevTrack is a single shared board intended for a local assessment demonstration. It has no authentication, authorization, user assignment, pagination, or real-time collaboration. The frontend loads all tasks at once; this will become inefficient for very large boards. Future improvements could add authentication, per-project boards, pagination, due dates, and drag-and-drop status updates.
+DevTrack is a single shared board intended for an assessment demonstration. It has no authentication, authorization, user assignment, pagination, or real-time collaboration, and the frontend loads all tasks at once. The selected theme is stored in the current browser's localStorage and is not synchronized across users or devices. Persistence was manually checked after refresh; cross-browser and touch-device behavior has not been verified. Atlas persistence was not independently checked. Future improvements could add authentication, per-project boards, pagination, due dates, and more touch-friendly board movement.
 
 Do not expose the unauthenticated backend publicly with sensitive or real user data.

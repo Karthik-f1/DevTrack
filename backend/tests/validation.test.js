@@ -6,6 +6,15 @@ test('create validates and trims the title', () => {
   assert.deepEqual(validateTask({ title: ' Fix login ' }), { data: { title: 'Fix login' } });
 });
 
+test('create accepts title and description at their maximum lengths', () => {
+  const title = 'a'.repeat(100);
+  const description = 'b'.repeat(1000);
+
+  assert.deepEqual(validateTask({ title, description }), {
+    data: { title, description }
+  });
+});
+
 test('create rejects blank, missing, non-string, and long titles', () => {
   for (const payload of [{}, { title: ' ' }, { title: 42 }, { title: 'a'.repeat(101) }]) {
     assert.ok(validateTask(payload).error);

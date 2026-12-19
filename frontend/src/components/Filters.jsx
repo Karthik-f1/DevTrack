@@ -3,11 +3,14 @@ import { STATUSES, PRIORITIES, TYPES } from '../constants';
 export default function Filters({ filters, onChange, onReset }) {
   return (
     <div className="filters">
-      <label className="search-field">
+      <div className="search-field">
         <span aria-hidden="true">⌕</span>
         <input aria-label="Search tasks" placeholder="Search tasks..."
           value={filters.search} onChange={(e) => onChange('search', e.target.value)} />
-      </label>
+        {filters.search &&
+          <button type="button" className="close-button" aria-label="Clear search"
+            onClick={() => onChange('search', '')}>×</button>}
+      </div>
       {[
         ['status', STATUSES], ['priority', PRIORITIES], ['type', TYPES]
       ].map(([name, options]) => (
